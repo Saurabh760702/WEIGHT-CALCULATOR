@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Metronox · Precision Metal Weight Calculator</title>
+    <!-- html2pdf library for PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #fff5f5 0%, #ffe3e3 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 2rem 1.5rem;
+        }
+
+        .metronox-app {
+            max-width: 1400px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 42px;
+            box-shadow: 0 40px 70px -25px rgba(220, 60, 50, 0.3), 0 10px 30px -10px rgba(0,0,0,0.1);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        /* Top Bar - Red Theme */
+        .top-bar {
+            /* background: #c62828; */
+            background: linear-gradient(135deg, #1f5239, #e53935);
+            color: white;
+            padding: 1rem 2.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+            border-bottom: 1px solid #e57373;
+        }
+        .top-left {
+            display: flex;
+            gap: 2.5rem;
+        }
+        .top-right {
+            display: flex;
+            gap: 2.2rem;
+        }
+        .top-bar span {
+            cursor: default;
+            opacity: 0.95;
+            transition: 0.2s;
+            padding: 0.2rem 0;
+            border-bottom: 2px solid transparent;
+        }
+        .top-bar span:hover {
+            opacity: 1;
+            border-bottom-color: #ffcdd2;
+        }
+
+        /* Brand Header - Metronox style with Red Accent */
+        .brand-header {
+            background: #ffffff;
+            padding: 1.2rem 2.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #ffcdd2;
+            box-shadow: 0 2px 10px rgba(198,40,40,0.05);
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+        }
+        .brand .logo {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(145deg, #c62828, #e53935);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.02em;
+        }
+        .brand .tagline {
+            font-size: 0.8rem;
+            color: #c62828;
+            font-weight: 600;
+            background: #ffefef;
+            padding: 0.2rem 1.2rem;
+            border-radius: 40px;
+            border: 1px solid #ffcdd2;
+        }
+        .header-phone {
+            font-weight: 600;
+            color: #c62828;
+            background: #ffefef;
+            padding: 0.5rem 1.6rem;
+            border-radius: 50px;
+            font-size: 0.95rem;
+            border: 1px solid #ffcdd2;
+            box-shadow: 0 4px 8px rgba(198,40,40,0.1);
+        }
+
+        /* Main Navigation - Red Hover */
+        .main-nav {
+            background: #fffbfb;
+            padding: 0.8rem 2.5rem;
+            border-bottom: 1px solid #ffdede;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2.2rem;
+            font-weight: 600;
+            color: #b71c1c;
+        }
+        .main-nav span {
+            cursor: pointer;
+            padding: 0.3rem 0;
+            border-bottom: 3px solid transparent;
+            transition: 0.15s;
+        }
+        .main-nav span.active {
+            border-bottom-color: #e53935;
+            color: #c62828;
+            font-weight: 700;
+        }
+        .main-nav span:hover {
+            border-bottom-color: #ef9a9a;
+        }
+
+        /* Tab Bar - Red Theme Active */
+        .tab-section {
+            padding: 1.5rem 2.5rem 0 2.5rem;
+        }
+        .tab-bar {
+            display: flex;
+            background: #fff5f5;
+            border-radius: 60px;
+            padding: 0.5rem;
+            border: 1px solid #ffcdd2;
+            max-width: 550px;
+            box-shadow: 0 4px 12px rgba(198,40,40,0.1);
+        }
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 0.9rem 0;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #b71c1c;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            letter-spacing: 0.3px;
+        }
+        .tab.active {
+            /* background: #e53935; */
+            background: linear-gradient(135deg, #1f5239, #e53935);
+            color: white;
+            box-shadow: 0 6px 15px -5px #c62828;
+            transform: scale(1.02);
+        }
+
+        /* Main Content Area */
+        .content-area {
+            padding: 2rem 2.5rem 2.5rem 2.5rem;
+            transition: opacity 0.3s ease;
+        }
+
+        /* WEIGHT TAB CONTENT */
+        .weight-content {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 2rem;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0.5; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Weight Calculator Card */
+        .weight-card {
+            background: #ffffff;
+            border-radius: 36px;
+            padding: 2.2rem;
+            border: 1px solid #ffdede;
+            box-shadow: 0 20px 35px -20px rgba(198,40,40,0.2);
+        }
+        .weight-card h2 {
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: #c62828;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            border-bottom: 2px solid #ffefef;
+            padding-bottom: 0.8rem;
+        }
+
+        .input-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .field {
+            flex: 1 1 200px;
+        }
+        .field label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: #c62828;
+            letter-spacing: 0.4px;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+        .field select, .field input {
+            width: 100%;
+            padding: 0.95rem 1.3rem;
+            background: #fffcfc;
+            border: 1.8px solid #ffdede;
+            border-radius: 45px;
+            font-size: 0.95rem;
+            outline: none;
+            transition: 0.2s;
+        }
+        
+        .field select:focus, .field input:focus {
+            border-color: #e53935;
+            box-shadow: 0 0 0 4px rgba(229,57,53,0.2);
+        }
+
+        .size-area {
+            background: #fffbfb;
+            border-radius: 28px;
+            padding: 2rem 2rem 1.5rem 2rem;
+            margin: 2rem 0;
+            border: 1px solid #ffdede;
+        }
+        .size-area h4 {
+            color: #c62828;
+            font-size: 0.95rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .dynamic-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.2rem;
+        }
+
+        .result-box {
+             /* background: linear-gradient(135deg, #b71c1c, #e53935);  */
+            background: linear-gradient(135deg, #1f5239, #e53935);
+            border-radius: 34px;
+            padding: 1.8rem 2.2rem;
+            margin: 1.8rem 0 1.2rem;
+            color: white;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 20px 35px -20px rgba(183,28,28,0.5);
+        }
+        .result-left {
+            display: flex;
+            gap: 3rem;
+            flex-wrap: wrap;
+        }
+        .result-item .label {
+            font-size: 0.75rem;
+            opacity: 0.9;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .result-item .value {
+            font-size: 2.3rem;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+        .lbs-badge {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(4px);
+            padding: 0.8rem 2.2rem;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 1.3rem;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+        .footnote {
+            font-size: 0.75rem;
+            color: #b71c1c;
+            margin: 0.5rem 0 1.5rem;
+            font-style: italic;
+            opacity: 0.7;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 1.2rem;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 0.9rem 2.6rem;
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 8px 16px -8px rgba(198,40,40,0.2);
+        }
+        .btn-green {
+            /* background: #e53935; */
+            background: linear-gradient(135deg, #1f5239, #e53935);
+            color: white;
+        }
+        .btn-green:hover {
+            /* background: #c62828; */
+            background: linear-gradient(135deg, #1f5239, #e53935);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 20px -10px #c62828;
+        }
+        .btn-grey {
+            background: #fff5f5;
+            color: #c62828;
+            border: 1px solid #ffcdd2;
+        }
+        .btn-grey:hover {
+            background: #ffefef;
+            transform: translateY(-2px);
+        }
+
+        /* Right Panel - Red Accent */
+        .right-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+        .card {
+            background: #ffffff;
+            border-radius: 32px;
+            padding: 1.8rem 1.8rem;
+            border: 1px solid #ffdede;
+            box-shadow: 0 20px 30px -20px rgba(198,40,40,0.15);
+        }
+        .card h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #c62828;
+            margin-bottom: 1.2rem;
+            border-bottom: 2px solid #ffefef;
+            padding-bottom: 0.6rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Conversion rows */
+        .conv-row {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: #fffbfb;
+            padding: 0.4rem 0.4rem 0.4rem 1.2rem;
+            border-radius: 60px;
+            margin-bottom: 0.8rem;
+            border: 1px solid #ffdede;
+        }
+        .conv-row span {
+            font-weight: 600;
+            color: #c62828;
+            width: 100px;
+            font-size: 0.85rem;
+        }
+        .conv-row input {
+            width: 110px;
+            padding: 0.6rem 0.8rem;
+            border: 1px solid #ffcdd2;
+            border-radius: 50px;
+            background: white;
+            font-size: 0.9rem;
+            outline: none;
+        }
+        .conv-row input:focus {
+            border-color: #e53935;
+            box-shadow: 0 0 0 3px rgba(229,57,53,0.15);
+        }
+        .conv-row button {
+            /* background: #e53935; */
+            background: linear-gradient(135deg, #1f5239, #e53935);
+            border: none;
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: 0.15s;
+            white-space: nowrap;
+        }
+        .conv-row button:hover {
+            /* background: #c62828; */
+            background: linear-gradient(135deg, #1f5239, #e53935);
+            transform: scale(1.02);
+        }
+
+        /* Symbol grid */
+        .symbol-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem 1.8rem;
+            margin-bottom: 1.5rem;
+        }
+        .symbol-item {
+            font-size: 0.9rem;
+            color: #b71c1c;
+            background: #fff5f5;
+            padding: 0.2rem 0.8rem;
+            border-radius: 30px;
+            border: 1px solid #ffcdd2;
+        }
+        .symbol-item strong {
+            color: #e53935;
+            margin-right: 0.3rem;
+        }
+
+        /* Formula blocks */
+        .formula-block {
+            background: #fffbfb;
+            border-radius: 24px;
+            padding: 1.2rem;
+            margin-bottom: 1.2rem;
+            border: 1px solid #ffdede;
+        }
+        .formula-row {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            flex-wrap: wrap;
+            margin-bottom: 0.8rem;
+        }
+        .formula-row label {
+            font-weight: 700;
+            width: 35px;
+            color: #c62828;
+        }
+        .formula-row input {
+            width: 70px;
+            padding: 0.5rem;
+            border-radius: 40px;
+            border: 1px solid #ffcdd2;
+            background: white;
+            outline: none;
+        }
+        .formula-row input:focus {
+            border-color: #e53935;
+        }
+        .formula-result {
+            font-weight: 700;
+            color: #c62828;
+            margin-top: 0.8rem;
+            padding: 0.4rem;
+            background: white;
+            border-radius: 40px;
+            text-align: center;
+            border: 1px solid #ffdede;
+        }
+
+        /* CONVERSION TAB CONTENT */
+        .conversion-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            animation: fadeIn 0.3s;
+        }
+        .conversion-card {
+            background: #ffffff;
+            border-radius: 32px;
+            padding: 2rem;
+            border: 1px solid #ffdede;
+        }
+        .conversion-card h3 {
+            color: #c62828;
+            margin-bottom: 1.5rem;
+            font-size: 1.2rem;
+        }
+
+        /* MISCELLANEOUS TAB CONTENT */
+        .misc-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            animation: fadeIn 0.3s;
+        }
+        .misc-card {
+            background: #ffffff;
+            border-radius: 32px;
+            padding: 2rem;
+            border: 1px solid #ffdede;
+        }
+        .misc-card h3 {
+            color: #c62828;
+            margin-bottom: 1.5rem;
+            font-size: 1.2rem;
+        }
+
+        /* Footer */
+        .footer {
+            background: #fff5f5;
+            padding: 1.2rem 2.5rem;
+            display: flex;
+            justify-content: space-between;
+            color: #c62828;
+            font-weight: 500;
+            font-size: 0.85rem;
+            border-top: 1px solid #ffdede;
+        }
+
+        /* Utility */
+        .hidden {
+            display: none !important;
+        }
+
+        /* PDF watermark style */
+        .pdf-watermark {
+            display: none;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            body {
+                padding: 1rem 0.75rem;
+            }
+            .weight-content {
+                grid-template-columns: 1fr;
+            }
+            .content-area {
+                padding: 1rem;
+            }
+            .tab-bar {
+                max-width: 100%;
+            }
+            .tab {
+                font-size: 0.85rem;
+                padding: 0.6rem 0;
+            }
+            .result-left {
+                gap: 1.5rem;
+            }
+            .result-item .value {
+                font-size: 1.5rem;
+            }
+            .lbs-badge {
+                font-size: 1rem;
+                padding: 0.5rem 1.2rem;
+            }
+            .btn-group {
+                flex-direction: column;
+            }
+            .btn {
+                width: 100%;
+            }
+            .conv-row {
+                flex-wrap: wrap;
+            }
+            .conv-row span {
+                width: 100%;
+            }
+            .conv-row input {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="metronox-app" id="metronoxApp">
+    
+    <!-- Tab Bar - WEIGHT | CONVERSION | MISCELLANEOUS -->
+    <div class="tab-section">
+        <div class="tab-bar">
+            <div class="tab active" id="tabWeightBtn">WEIGHT</div>
+            <div class="tab" id="tabConversionBtn">CONVERSION</div>
+            <div class="tab" id="tabMiscBtn">MISCELLANEOUS</div>
+        </div>
+    </div>
+
+    <!-- Content Area -->
+    <div class="content-area" id="contentArea">
+        <!-- WEIGHT TAB CONTENT -->
+        <div id="weightContent" class="weight-content">
+            <!-- Left: Weight Calculator -->
+            <div class="weight-card">
+                <h2>⚖️ WEIGHT CALCULATOR</h2>
+
+                <div class="input-row">
+                    <div class="field">
+                        <label>SELECT YOUR METAL:</label>
+                        <select id="metalSelect">
+                            <option value="7.86">SS 201 (7.86 g/cm³)</option>
+                            <option value="7.93" selected>SS 304 (7.93)</option>
+                            <option value="8.00">SS 316 (8.00)</option>
+                            <option value="7.75">SS 430 (7.75)</option>
+                            <option value="7.85">Carbon Steel (7.85)</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>SELECT A SHAPE:</label>
+                        <select id="shapeSelect">
+                            <option value="sheet">Sheet</option>
+                            <option value="circle">Circle </option>
+                            <option value="roundPipe">Round Pipe</option>
+                            <option value="squarePipe">Square Pipe</option>
+                            <option value="rectPipe">Rectangular Pipe</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="input-row">
+                    <div class="field">
+                        <label>NUMBER OF PIECES:</label>
+                        <input type="number" id="pieces" value="1" min="1">
+                    </div>
+                </div>
+
+                <div class="size-area">
+                    <h4>📏 ENTER SIZE INFORMATION (mm)</h4>
+                    <div class="dynamic-grid" id="dynamicFields"></div>
+                </div>
+
+                <div class="result-box">
+                    <div class="result-left">
+                        <div class="result-item">
+                            <div class="label">Approx. weight in kg*</div>
+                            <div class="value" id="weightKg">0.000</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="label">Approx. weight in lbs*</div>
+                            <div class="value" id="weightLbs">0.000</div>
+                        </div>
+                    </div>
+                    <div class="lbs-badge" id="totalLbsDisplay">0.000 lbs</div>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn btn-green" id="calculateBtn">CALCULATE</button>
+                    <button class="btn btn-grey" id="resetBtn">RESET</button>
+                    <button class="btn btn-grey" id="pdfBtn">📄 DOWNLOAD PDF</button>
+                </div>
+            </div>
+
+            <!-- Right: Conversion & Misc -->
+            <div class="right-panel">
+                <!-- Conversion Card -->
+                <div class="card">
+                    <h3>🔄 CONVERSION</h3>
+                    <div class="conv-row"><span>Inches =</span><input type="number" id="inVal" placeholder="0"><button id="in2mm">→ mm</button></div>
+                    <div class="conv-row"><span>Millimeter =</span><input type="number" id="mmVal" placeholder="0"><button id="mm2in">→ in</button></div>
+                    <div class="conv-row"><span>Pounds =</span><input type="number" id="lbVal" placeholder="0"><button id="lb2kg">→ kg</button></div>
+                    <div class="conv-row"><span>Kilograms =</span><input type="number" id="kgVal" placeholder="0"><button id="kg2lb">→ lb</button></div>
+                </div>
+
+                <!-- Miscellaneous Card -->
+                <div class="card">
+                    <h3>🔬 MISCELLANEOUS</h3>
+                    
+                    <h4 style="color: #c62828; margin-bottom: 0.8rem;">SYMBOL → NAMES</h4>
+                    <div class="symbol-grid">
+                        <div class="symbol-item"><strong>C</strong> Carbon</div>
+                        <div class="symbol-item"><strong>V</strong> Vanadium</div>
+                        <div class="symbol-item"><strong>Mn</strong> Manganese</div>
+                        <div class="symbol-item"><strong>Cu</strong> Copper</div>
+                        <div class="symbol-item"><strong>Cr</strong> Chromium</div>
+                        <div class="symbol-item"><strong>Ni</strong> Nickel</div>
+                        <div class="symbol-item"><strong>Mo</strong> Molybdenum</div>
+                        <div class="symbol-item"><strong>Si</strong> Silicon</div>
+                        <div class="symbol-item"><strong>B</strong> Boron</div>
+                    </div>
+
+                    <h4 style="color: #c62828; margin: 1.2rem 0 0.8rem;">CARBON EQUIVALENCY</h4>
+                    <div class="formula-block">
+                        <div class="formula-row"><label>C=</label><input id="ceC" value="0.2"><label>V=</label><input id="ceV" value="0"></div>
+                        <div class="formula-row"><label>Mn=</label><input id="ceMn" value="1.2"><label>Cu=</label><input id="ceCu" value="0"></div>
+                        <div class="formula-row"><label>Cr=</label><input id="ceCr" value="0.1"><label>Ni=</label><input id="ceNi" value="0.1"></div>
+                        <div class="formula-row"><label>Mo=</label><input id="ceMo" value="0"></div>
+                        <button class="btn btn-grey" id="calcCe" style="padding:0.5rem 1.5rem; width:100%;">CALCULATE</button>
+                        <div class="formula-result" id="ceResult">Carbon Equiv = 0.43</div>
+                    </div>
+
+                    <h4 style="color: #c62828; margin: 1.2rem 0 0.8rem;">PCM FORMULA</h4>
+                    <div class="formula-block">
+                        <div class="formula-row"><label>C=</label><input id="pcmC" value="0.2"><label>Ni=</label><input id="pcmNi" value="0.1"></div>
+                        <div class="formula-row"><label>Si=</label><input id="pcmSi" value="0.3"><label>Mo=</label><input id="pcmMo" value="0.05"></div>
+                        <div class="formula-row"><label>Mn=</label><input id="pcmMn" value="1.2"><label>V=</label><input id="pcmV" value="0"></div>
+                        <div class="formula-row"><label>Cu=</label><input id="pcmCu" value="0.1"><label>B=</label><input id="pcmB" value="0"></div>
+                        <div class="formula-row"><label>Cr=</label><input id="pcmCr" value="0.2"></div>
+                        <button class="btn btn-grey" id="calcPcm" style="padding:0.5rem 1.5rem; width:100%;">CALCULATE</button>
+                        <div class="formula-result" id="pcmResult">PcM = 0.31</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CONVERSION TAB CONTENT -->
+        <div id="conversionContent" class="conversion-content hidden">
+            <div class="conversion-card">
+                <h3>📏 LENGTH CONVERSION</h3>
+                <div class="conv-row"><span>Inches =</span><input type="number" id="inVal2" placeholder="0"><button id="in2mm2">→ mm</button></div>
+                <div class="conv-row"><span>Millimeter =</span><input type="number" id="mmVal2" placeholder="0"><button id="mm2in2">→ in</button></div>
+            </div>
+            <div class="conversion-card">
+                <h3>⚖️ WEIGHT CONVERSION</h3>
+                <div class="conv-row"><span>Pounds =</span><input type="number" id="lbVal2" placeholder="0"><button id="lb2kg2">→ kg</button></div>
+                <div class="conv-row"><span>Kilograms =</span><input type="number" id="kgVal2" placeholder="0"><button id="kg2lb2">→ lb</button></div>
+            </div>
+            <div class="conversion-card">
+                <h3>🌡️ TEMPERATURE</h3>
+                <div class="conv-row"><span>Fahrenheit =</span><input type="number" id="fVal" placeholder="0"><button id="f2c">→ °C</button></div>
+                <div class="conv-row"><span>Celsius =</span><input type="number" id="cVal" placeholder="0"><button id="c2f">→ °F</button></div>
+            </div>
+        </div>
+
+        <!-- MISCELLANEOUS TAB CONTENT -->
+        <div id="miscContent" class="misc-content hidden">
+            <div class="misc-card">
+                <h3>🔤 SYMBOL → NAMES</h3>
+                <div class="symbol-grid" style="grid-template-columns: repeat(3,1fr);">
+                    <div class="symbol-item"><strong>C</strong> Carbon</div>
+                    <div class="symbol-item"><strong>V</strong> Vanadium</div>
+                    <div class="symbol-item"><strong>Mn</strong> Manganese</div>
+                    <div class="symbol-item"><strong>Cu</strong> Copper</div>
+                    <div class="symbol-item"><strong>Cr</strong> Chromium</div>
+                    <div class="symbol-item"><strong>Ni</strong> Nickel</div>
+                    <div class="symbol-item"><strong>Mo</strong> Molybdenum</div>
+                    <div class="symbol-item"><strong>Si</strong> Silicon</div>
+                    <div class="symbol-item"><strong>B</strong> Boron</div>
+                </div>
+            </div>
+            <div class="misc-card">
+                <h3>🧪 CARBON EQUIVALENCY</h3>
+                <div class="formula-block">
+                    <div class="formula-row"><label>C=</label><input id="ceC2" value="0.2"><label>V=</label><input id="ceV2" value="0"></div>
+                    <div class="formula-row"><label>Mn=</label><input id="ceMn2" value="1.2"><label>Cu=</label><input id="ceCu2" value="0"></div>
+                    <div class="formula-row"><label>Cr=</label><input id="ceCr2" value="0.1"><label>Ni=</label><input id="ceNi2" value="0.1"></div>
+                    <div class="formula-row"><label>Mo=</label><input id="ceMo2" value="0"></div>
+                    <button class="btn btn-green" id="calcCe2" style="margin-top:0.5rem;">CALCULATE</button>
+                    <div class="formula-result" id="ceResult2">0.43</div>
+                </div>
+            </div>
+            <div class="misc-card">
+                <h3>📐 PCM FORMULA</h3>
+                <div class="formula-block">
+                    <div class="formula-row"><label>C=</label><input id="pcmC2" value="0.2"><label>Ni=</label><input id="pcmNi2" value="0.1"></div>
+                    <div class="formula-row"><label>Si=</label><input id="pcmSi2" value="0.3"><label>Mo=</label><input id="pcmMo2" value="0.05"></div>
+                    <div class="formula-row"><label>Mn=</label><input id="pcmMn2" value="1.2"><label>V=</label><input id="pcmV2" value="0"></div>
+                    <div class="formula-row"><label>Cu=</label><input id="pcmCu2" value="0.1"><label>B=</label><input id="pcmB2" value="0"></div>
+                    <div class="formula-row"><label>Cr=</label><input id="pcmCr2" value="0.2"></div>
+                    <button class="btn btn-green" id="calcPcm2" style="margin-top:0.5rem;">CALCULATE</button>
+                    <div class="formula-result" id="pcmResult2">0.31</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="footer">
+        <!-- <span>© 2025 Metronox Precision Metals</span>
+        <span>Precision Redefined</span> -->
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ========== TAB SWITCHING ==========
+        const weightContent = document.getElementById('weightContent');
+        const conversionContent = document.getElementById('conversionContent');
+        const miscContent = document.getElementById('miscContent');
+        
+        const tabWeight = document.getElementById('tabWeightBtn');
+        const tabConversion = document.getElementById('tabConversionBtn');
+        const tabMisc = document.getElementById('tabMiscBtn');
+
+        function hideAllTabs() {
+            weightContent.classList.add('hidden');
+            conversionContent.classList.add('hidden');
+            miscContent.classList.add('hidden');
+            tabWeight.classList.remove('active');
+            tabConversion.classList.remove('active');
+            tabMisc.classList.remove('active');
+        }
+
+        tabWeight.addEventListener('click', () => {
+            hideAllTabs();
+            weightContent.classList.remove('hidden');
+            tabWeight.classList.add('active');
+        });
+
+        tabConversion.addEventListener('click', () => {
+            hideAllTabs();
+            conversionContent.classList.remove('hidden');
+            tabConversion.classList.add('active');
+        });
+
+        tabMisc.addEventListener('click', () => {
+            hideAllTabs();
+            miscContent.classList.remove('hidden');
+            tabMisc.classList.add('active');
+        });
+
+        // ========== WEIGHT CALCULATOR ==========
+        const metalSelect = document.getElementById('metalSelect');
+        const shapeSelect = document.getElementById('shapeSelect');
+        const dynamicDiv = document.getElementById('dynamicFields');
+        const piecesInput = document.getElementById('pieces');
+        const weightKgSpan = document.getElementById('weightKg');
+        const weightLbsSpan = document.getElementById('weightLbs');
+        const totalLbsSpan = document.getElementById('totalLbsDisplay');
+        const calculateBtn = document.getElementById('calculateBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const pdfBtn = document.getElementById('pdfBtn');
+
+        let density = 7.93;
+
+        metalSelect.addEventListener('change', (e) => {
+            density = parseFloat(e.target.value);
+        });
+
+        function renderShape(shape) {
+            let html = '';
+            if (shape === 'sheet') {
+                html = `<div class="field"><label>Thickness (mm)</label><input type="number" id="thickness" value="2" step="any"></div>
+                        <div class="field"><label>Width (mm)</label><input type="number" id="width" value="1000" step="any"></div>
+                        <div class="field"><label>Length (mm)</label><input type="number" id="length" value="1000" step="any"></div>`;
+            } else if (shape === 'circle') {
+                html = `<div class="field"><label>Diameter (mm)</label><input type="number" id="diameter" value="20" step="any"></div>
+                        <div class="field"><label>Thickness (mm)</label><input type="number" id="thickness" value="2" step="any"></div>`;
+            } else if (shape === 'roundPipe') {
+                html = `<div class="field"><label>Outer Diameter (mm)</label><input type="number" id="od" value="50" step="any"></div>
+                        <div class="field"><label>Wall Thickness (mm)</label><input type="number" id="wt" value="3" step="any"></div>
+                        <div class="field"><label>Length (mm)</label><input type="number" id="length" value="1000" step="any"></div>`;
+            } else if (shape === 'squarePipe') {
+                html = `<div class="field"><label>Side (mm)</label><input type="number" id="side" value="40" step="any"></div>
+                        <div class="field"><label>Wall Thickness (mm)</label><input type="number" id="wt" value="2" step="any"></div>
+                        <div class="field"><label>Length (mm)</label><input type="number" id="length" value="1000" step="any"></div>`;
+            } else if (shape === 'rectPipe') {
+                html = `<div class="field"><label>Width (mm)</label><input type="number" id="width" value="50" step="any"></div>
+                        <div class="field"><label>Height (mm)</label><input type="number" id="height" value="30" step="any"></div>
+                        <div class="field"><label>Wall Thickness (mm)</label><input type="number" id="wt" value="2" step="any"></div>
+                        <div class="field"><label>Length (mm)</label><input type="number" id="length" value="1000" step="any"></div>`;
+            }
+            dynamicDiv.innerHTML = html;
+        }
+
+        renderShape('sheet');
+        shapeSelect.addEventListener('change', (e) => renderShape(e.target.value));
+
+        function calculateWeight() {
+            const shape = shapeSelect.value;
+            const pieces = parseFloat(piecesInput.value) || 1;
+            const get = (id) => {
+                const el = document.getElementById(id);
+                return el ? parseFloat(el.value) || 0 : 0;
+            };
+            let weightKg = 0;
+            const factor = 1e-6;
+
+            if (shape === 'sheet') {
+                weightKg = (get('thickness') * get('width') * get('length') * density) * factor;
+            } else if (shape === 'circle') {
+                const d = get('diameter');
+                weightKg = (Math.PI * d * d / 4 * get('thickness') * density) * factor;
+            } else if (shape === 'roundPipe') {
+                weightKg = (Math.PI * (get('od') - get('wt')) * get('wt') * get('length') * density) * factor;
+            } else if (shape === 'squarePipe') {
+                weightKg = (4 * get('wt') * (get('side') - get('wt')) * get('length') * density) * factor;
+            } else if (shape === 'rectPipe') {
+                weightKg = (2 * get('wt') * (get('width') + get('height') - 2 * get('wt')) * get('length') * density) * factor;
+            }
+            const totalKg = weightKg * pieces;
+            const totalLbs = totalKg * 2.20462;
+            weightKgSpan.innerText = totalKg.toFixed(3);
+            weightLbsSpan.innerText = totalLbs.toFixed(3);
+            totalLbsSpan.innerText = totalLbs.toFixed(3) + ' lbs';
+        }
+
+        calculateBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            calculateWeight();
+        });
+
+        resetBtn.addEventListener('click', () => {
+            location.reload();
+        });
+
+        // PDF DOWNLOAD with Metronox Logo
+        pdfBtn.addEventListener('click', async () => {
+            const element = document.getElementById('metronoxApp').cloneNode(true);
+            const pdfContainer = document.createElement('div');
+            pdfContainer.style.padding = '20px';
+            pdfContainer.style.background = 'white';
+            pdfContainer.appendChild(element);
+            
+            // Add Metronox Logo Header for PDF
+            const logoDiv = document.createElement('div');
+            logoDiv.style.textAlign = 'center';
+            logoDiv.style.marginBottom = '20px';
+            logoDiv.style.borderBottom = '2px solid #e53935';
+            logoDiv.style.paddingBottom = '15px';
+            logoDiv.innerHTML = `
+                <div style="display: flex; align-items: center; justify-content: center; gap: 12px;">
+                    <div style="font-size: 38px; font-weight: 800; background: linear-gradient(145deg, #c62828, #e53935); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">METRONOX</div>
+                    <div style="font-size: 14px; color: #c62828; background: #ffefef; padding: 5px 12px; border-radius: 40px;">Precision Metals</div>
+                </div>
+                <div style="font-size: 12px; color: #b71c1c; margin-top: 8px;">Certified Weight Report • www.metronox.co.in </div>
+            `;
+            pdfContainer.insertBefore(logoDiv, pdfContainer.firstChild);
+            
+            const opt = {
+                margin: [0.5, 0.5, 0.5, 0.5],
+                filename: `Metronox_Weight_Report_${new Date().toISOString().slice(0,19)}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, letterRendering: true },
+                jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+            };
+            try {
+                await html2pdf().set(opt).from(pdfContainer).save();
+                alert('✅ PDF Downloaded Successfully!\nThank you for choosing Metronox.');
+            } catch (error) {
+                alert('PDF generation failed, but you can screenshot the results.');
+            }
+        });
+
+        // conversions and other logic remain same
+        document.getElementById('in2mm').addEventListener('click', () => {
+            const v = parseFloat(document.getElementById('inVal').value);
+            if (!isNaN(v)) document.getElementById('mmVal').value = (v * 25.4).toFixed(3);
+        });
+        document.getElementById('mm2in').addEventListener('click', () => {
+            const v = parseFloat(document.getElementById('mmVal').value);
+            if (!isNaN(v)) document.getElementById('inVal').value = (v / 25.4).toFixed(3);
+        });
+        document.getElementById('lb2kg').addEventListener('click', () => {
+            const v = parseFloat(document.getElementById('lbVal').value);
+            if (!isNaN(v)) document.getElementById('kgVal').value = (v / 2.20462).toFixed(3);
+        });
+        document.getElementById('kg2lb').addEventListener('click', () => {
+            const v = parseFloat(document.getElementById('kgVal').value);
+            if (!isNaN(v)) document.getElementById('lbVal').value = (v * 2.20462).toFixed(3);
+        });
+        document.getElementById('in2mm2').addEventListener('click', () => {
+            const v = parseFloat(document.getElementById('inVal2').value);
+            if (!isNaN(v)) document.getElementById('mmVal2').value = (v * 25.4).toFixed(3);
+        });
+        document.getElementById('mm2in2').addEventListener('click', () => {
+            const v = parseFloat(document.getElementById('mmVal2').value);
+            if (!isNaN(v)) document.getElementById('inVal2').value = (v / 25.4).toFixed(3);
+        });
+        document.getElementById('lb2kg2').addEventListener('click', () => {
+            const v = parseFloat(document.getElementById('lbVal2').value);
+            if (!isNaN(v)) document.getElementById('kgVal2').value = (v / 2.20462).toFixed(3);
+        });
+        document.getElementById('kg2lb2').addEventListener('click', () => {
+            const v = parseFloat(document.getElementById('kgVal2').value);
+            if (!isNaN(v)) document.getElementById('lbVal2').value = (v * 2.20462).toFixed(3);
+        });
+        document.getElementById('f2c').addEventListener('click', () => {
+            const v = parseFloat(document.getElementById('fVal').value);
+            if (!isNaN(v)) document.getElementById('cVal').value = ((v - 32) / 1.8).toFixed(1);
+        });
+        document.getElementById('c2f').addEventListener('click', () => {
+            const v = parseFloat(document.getElementById('cVal').value);
+            if (!isNaN(v)) document.getElementById('fVal').value = ((v * 1.8) + 32).toFixed(1);
+        });
+
+        function calculateCE() {
+            const C = parseFloat(document.getElementById('ceC').value) || 0;
+            const Mn = parseFloat(document.getElementById('ceMn').value) || 0;
+            const Cr = parseFloat(document.getElementById('ceCr').value) || 0;
+            const Mo = parseFloat(document.getElementById('ceMo').value) || 0;
+            const V = parseFloat(document.getElementById('ceV').value) || 0;
+            const Cu = parseFloat(document.getElementById('ceCu').value) || 0;
+            const Ni = parseFloat(document.getElementById('ceNi').value) || 0;
+            const ce = C + (Mn/6) + ((Cr + Mo + V)/5) + ((Ni + Cu)/15);
+            document.getElementById('ceResult').innerText = 'Carbon Equiv = ' + ce.toFixed(3);
+            if(document.getElementById('ceResult2')) document.getElementById('ceResult2').innerText = ce.toFixed(3);
+        }
+        document.getElementById('calcCe').addEventListener('click', calculateCE);
+        if(document.getElementById('calcCe2')) {
+            document.getElementById('calcCe2').addEventListener('click', () => {
+                const C = parseFloat(document.getElementById('ceC2').value) || 0;
+                const Mn = parseFloat(document.getElementById('ceMn2').value) || 0;
+                const Cr = parseFloat(document.getElementById('ceCr2').value) || 0;
+                const Mo = parseFloat(document.getElementById('ceMo2').value) || 0;
+                const V = parseFloat(document.getElementById('ceV2').value) || 0;
+                const Cu = parseFloat(document.getElementById('ceCu2').value) || 0;
+                const Ni = parseFloat(document.getElementById('ceNi2').value) || 0;
+                const ce = C + (Mn/6) + ((Cr + Mo + V)/5) + ((Ni + Cu)/15);
+                document.getElementById('ceResult2').innerText = ce.toFixed(3);
+            });
+        }
+
+        function calculatePCM() {
+            const C = parseFloat(document.getElementById('pcmC').value) || 0;
+            const Si = parseFloat(document.getElementById('pcmSi').value) || 0;
+            const Mn = parseFloat(document.getElementById('pcmMn').value) || 0;
+            const Cu = parseFloat(document.getElementById('pcmCu').value) || 0;
+            const Cr = parseFloat(document.getElementById('pcmCr').value) || 0;
+            const Ni = parseFloat(document.getElementById('pcmNi').value) || 0;
+            const Mo = parseFloat(document.getElementById('pcmMo').value) || 0;
+            const V = parseFloat(document.getElementById('pcmV').value) || 0;
+            const B = parseFloat(document.getElementById('pcmB').value) || 0;
+            const pcm = C + (Si/30) + ((Mn + Cu + Cr)/20) + (Ni/60) + (Mo/15) + (V/10) + (5*B);
+            document.getElementById('pcmResult').innerText = 'PcM = ' + pcm.toFixed(3);
+            if(document.getElementById('pcmResult2')) document.getElementById('pcmResult2').innerText = pcm.toFixed(3);
+        }
+        document.getElementById('calcPcm').addEventListener('click', calculatePCM);
+        if(document.getElementById('calcPcm2')) {
+            document.getElementById('calcPcm2').addEventListener('click', () => {
+                const C = parseFloat(document.getElementById('pcmC2').value) || 0;
+                const Si = parseFloat(document.getElementById('pcmSi2').value) || 0;
+                const Mn = parseFloat(document.getElementById('pcmMn2').value) || 0;
+                const Cu = parseFloat(document.getElementById('pcmCu2').value) || 0;
+                const Cr = parseFloat(document.getElementById('pcmCr2').value) || 0;
+                const Ni = parseFloat(document.getElementById('pcmNi2').value) || 0;
+                const Mo = parseFloat(document.getElementById('pcmMo2').value) || 0;
+                const V = parseFloat(document.getElementById('pcmV2').value) || 0;
+                const B = parseFloat(document.getElementById('pcmB2').value) || 0;
+                const pcm = C + (Si/30) + ((Mn + Cu + Cr)/20) + (Ni/60) + (Mo/15) + (V/10) + (5*B);
+                document.getElementById('pcmResult2').innerText = pcm.toFixed(3);
+            });
+        }
+
+        window.addEventListener('load', () => {
+            calculateWeight();
+            calculateCE();
+            calculatePCM();
+        });
+    })();
+</script>
+</body>
+</html>
